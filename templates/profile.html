@@ -1,0 +1,96 @@
+
+{% extends 'base.html' %}
+{% block title %}My Profile | Smart Poultry{% endblock %}
+{% block content %}
+
+<section class="section-padding" style="background: var(--warm-white);">
+  <div class="container">
+    <!-- Profile Header -->
+    <div class="row mb-5">
+      <div class="col-12">
+        <div class="card-modern p-4">
+          <div class="d-flex align-items-center">
+            {% if session.user.picture %}
+            <img src="{{ session.user.picture }}" alt="Profile" class="rounded-circle me-4" style="width: 80px; height: 80px;">
+            {% else %}
+            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-4" style="width: 80px; height: 80px; background: var(--primary-color) !important;">
+              <i class="fas fa-user text-white fa-2x"></i>
+            </div>
+            {% endif %}
+            <div>
+              <h2 class="fw-bold mb-1" style="color: var(--primary-color);">{{ session.user.name }}</h2>
+              <p class="text-muted mb-0">{{ session.user.email }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order History -->
+    <div class="row">
+      <div class="col-12">
+        <div class="card-modern p-4">
+          <h3 class="fw-bold mb-4" style="color: var(--primary-color);">
+            <i class="fas fa-receipt me-2"></i>Order History
+          </h3>
+          
+          {% if orders %}
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead style="background: var(--cream);">
+                <tr>
+                  <th>Order ID</th>
+                  <th>Product</th>
+                  <th>Quantity</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for order in orders %}
+                <tr>
+                  <td>#{{ order.id }}</td>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <img src="/static/images/{{ order.image }}" alt="{{ order.name }}" 
+                           class="rounded me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                      {{ order.name }}
+                    </div>
+                  </td>
+                  <td>{{ order.quantity }}</td>
+                  <td>UGX {{ "{:,.0f}".format(order.total_price) }}</td>
+                  <td>
+                    <span class="badge rounded-pill 
+                      {% if order.status == 'Confirmed' %}bg-info
+                      {% elif order.status == 'Processing' %}bg-warning
+                      {% elif order.status == 'Shipped' %}bg-primary
+                      {% elif order.status == 'Delivered' %}bg-success
+                      {% elif order.status == 'Cancelled' %}bg-danger
+                      {% endif %}">
+                      {{ order.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <a href="/order/{{ order.id }}" class="btn btn-sm btn-outline-modern">View</a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-5">
+            <i class="fas fa-shopping-bag fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">No orders yet</h4>
+            <p class="text-muted">Start shopping to see your orders here.</p>
+            <a href="/" class="btn btn-primary-modern">Start Shopping</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
